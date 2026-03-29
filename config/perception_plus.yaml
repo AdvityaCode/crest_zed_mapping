@@ -1,0 +1,28 @@
+# config/perception_plus.yaml
+# RGBD mode — full stereo perception with depth + point cloud
+# depth_stabilization disabled for RTAB-Map compatibility
+
+---
+/zed/zed_node:
+  ros__parameters:
+
+    general:
+      grab_frame_rate: 15
+      pub_frame_rate: 15.0
+
+    video:
+      pub_left: true
+      pub_right: false
+      pub_color: true
+      pub_depth: true
+
+    rgb:
+      image_enabled: true
+
+    depth:
+      depth_enabled: true
+      depth_mode: NEURAL
+
+    point_cloud:
+      point_cloud_enabled: true
+      pub_cloud: true

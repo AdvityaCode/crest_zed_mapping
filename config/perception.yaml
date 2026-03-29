@@ -1,0 +1,30 @@
+# config/perception.yaml
+# RGB-only mode — lightweight, no depth computation
+# Use when external odometry is available (e.g. LiDAR SLAM container)
+
+---
+/**:
+    ros__parameters:
+        general:
+            camera_disable_image: false
+
+        depth:
+            depth_mode: 'NONE'
+
+        video:
+            pub_left: true
+            pub_right: false
+            pub_stereo: false
+            pub_raw_img: false
+            pub_depth: false
+            pub_confidence: false
+            pub_disparity: false
+            pub_point_cloud: false
+
+        sensors:
+            publish_rgb: true
+            publish_left_image: true
+            publish_right_image: false
+            publish_depth: false
+            publish_point_cloud: false
+            publish_confidence: false

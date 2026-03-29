@@ -1,0 +1,62 @@
+# config/localisation.yaml
+# RTAB-Map localisation-only configuration — read-only map mode
+# Loaded by zed_localise.launch.py alongside perception_plus ZED config
+# Loads existing map from /maps/rtabmap.db — no new data is written
+#
+# LAUNCH_MODE=localise — requires an existing map built in slam mode
+
+---
+rtabmap:
+    ros__parameters:
+
+        # ── Map storage (read-only — no new nodes saved) ─────────────────
+        database_path: /maps/rtabmap.db
+
+        # ── Input: RGB-D + external odometry from ZED positional tracking ──
+        subscribe_depth: true
+        subscribe_rgb: true
+        subscribe_odom_info: false
+        approx_sync: true
+        sync_queue_size: 10
+        approx_sync_max_interval: 0.1
+
+        # ── TF frames — must match ZED common.yaml frame IDs ─────────────
+        frame_id: zed_camera_link
+        odom_frame_id: zed_odom
+        map_frame_id: map
+
+        # ── Localisation-only memory mode ─────────────────────────────────
+        # IncrementalMemory: false — no new signatures added to the map
+        # InitWMWithAllNodes: true — load full map into working memory at startup
+        Mem/IncrementalMemory: "false"
+        Mem/InitWMWithAllNodes: "true"
+
+        # ── GPU-accelerated feature extraction ──────────────────────────
+        Vis/FeatureType: "11"
+        Vis/MaxFeatures: "1000"
+        Vis/MinInliers: "15"
+
+        # ── Loop closure for re-localisation ─────────────────────────────
+        Rtabmap/DetectionRate: "1.0"
+        Rtabmap/TimeThr: "0.0"
+
+        # ── Update strategy ───────────────────────────────────────────────
+        RGBD/LinearUpdate: "0.1"
+        RGBD/AngularUpdate: "0.05"
+
+        # ── 2D occupancy grid — same Z-height filter as slam.yaml ─────────
+        Grid/CellSize: "0.05"
+        Grid/RangeMax: "20.0"
+        Grid/RangeMin: "0.3"
+        Grid/MinGroundHeight: "0.05"
+        Grid/MaxGroundHeight: "0.15"
+        Grid/MaxObstacleHeight: "0.80"
+        Grid/ClusterRadius: "0.1"
+        Grid/MinClusterSize: "20"
+        Grid/FlatObstacleDetected: "true"
+        Grid/3D: "false"
+
+        # ── Map publishing ───────────────────────────────────────────────
+        map_always_update: false
+        map_empty_ray_tracing: true
+        publish_tf: true

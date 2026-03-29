@@ -1,0 +1,120 @@
+# config/common.yaml
+# Shared parameters for all launch modes (perception, perception+, slam)
+# Mode-specific overrides in perception.yaml, perception_plus.yaml, slam.yaml
+
+---
+/**:
+    ros__parameters:
+        use_sim_time: false
+        coordinate_system: 2  # REP103 — RH Z-up, X-fwd
+        coordinate_units: 1   # metres
+
+        general:
+            camera_timeout_sec: 5
+            camera_max_reconnect: 5
+            camera_flip: false
+            self_calib: true
+            serial_number: 0
+            pub_resolution: 'CUSTOM'
+            pub_downscale_factor: 1.5
+            pub_frame_rate: 15.0
+            enable_image_validity_check: 1
+            gpu_id: -1
+            optional_opencv_calibration_file: ''
+            async_image_retrieval: false
+
+        video:
+            saturation: 4
+            sharpness: 4
+            gamma: 8
+            auto_exposure_gain: true
+            exposure: 80
+            gain: 80
+            auto_whitebalance: true
+            whitebalance_temperature: 42
+
+        depth:
+            openni_depth_mode: false
+            point_cloud_freq: 10.0
+            point_cloud_res: 'REDUCED'
+            depth_confidence: 70
+            depth_texture_conf: 100
+            remove_saturated_areas: false
+
+        pos_tracking:
+            pos_tracking_enabled: true
+            pos_tracking_mode: 'GEN_2'
+            imu_fusion: true
+            publish_tf: true
+            publish_map_tf: true
+            map_frame: 'map'
+            odometry_frame: 'zed_odom'
+            # ZED v5 wrapper (newer master) looks up base_frame→camera_frame TF
+            # via getSens2BaseTransform() before starting positional tracking.
+            # Explicitly setting base_frame to zed_camera_link means ZED resolves
+            # this from its own calibration TFs (no robot_state_publisher needed).
+            base_frame: 'zed_camera_link'
+            area_memory_db_path: ''
+            area_memory: true
+            save_area_memory_on_closing: false
+            reset_odom_with_loop_closure: false
+            depth_min_range: 0.0
+            set_as_static: false
+            set_gravity_as_origin: true
+            floor_alignment: false
+            initial_base_pose: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+            path_pub_rate: 100.0
+            path_max_count: 1000
+            pos_tracking_pub_rate: 500
+            two_d_mode: false
+            fixed_z_value: 0.0
+            transform_time_offset: 0.0
+
+        sensors:
+            publish_imu_tf: true
+            sensors_image_sync: false
+            sensors_pub_rate: 400.0
+            publish_imu: true
+            publish_pose: true
+
+        region_of_interest:
+            automatic_roi: false
+            depth_far_threshold_meters: 8.0
+            image_height_ratio_cutoff: 1.0
+            apply_to_depth: true
+            apply_to_positional_tracking: true
+            apply_to_object_detection: true
+            apply_to_body_tracking: true
+            apply_to_spatial_mapping: true
+
+        # All optional features disabled by default
+        mapping:
+            mapping_enabled: false
+            resolution: 0.03
+            max_mapping_range: 9.0
+            fused_pointcloud_freq: 2.0
+
+        object_detection:
+            od_enabled: false
+
+        body_tracking:
+            bt_enabled: false
+
+        gnss_fusion:
+            gnss_fusion_enabled: false
+
+        stream_server:
+            stream_enabled: false
+
+        advanced:
+            thread_sched_policy: 'SCHED_BATCH'
+
+        debug:
+            sdk_verbose: 1
+            debug_common: false
+            debug_video_depth: false
+            debug_camera_controls: false
+            debug_point_cloud: false
+            debug_positional_tracking: false
+            debug_sensors: false
+            debug_mapping: false

@@ -1,0 +1,99 @@
+# config/slam.yaml
+# RTAB-Map SLAM configuration — ZED2i RGBD + GPU-accelerated visual SLAM
+# Loaded by zed_slam.launch.py alongside perception_plus ZED config
+# Maps written to /maps/rtabmap.db (host: ~/.crest_zed_mapping/maps/)
+#
+# LAUNCH_MODE=slam        — build new map (or extend if db already exists)
+# LAUNCH_MODE=slam_from_map — same launch file, map continuity from existing db
+
+---
+rtabmap:
+    ros__parameters:
+
+        # ── Map storage ──────────────────────────────────────────────────
+        database_path: /maps/rtabmap.db
+
+        # ── Input: RGB-D + external odometry from ZED positional tracking ──
+        subscribe_depth: true
+        subscribe_rgb: true
+        subscribe_odom_info: false
+        approx_sync: true
+        sync_queue_size: 10
+        approx_sync_max_interval: 0.1
+
+        # ── TF frames — must match ZED common.yaml frame IDs ─────────────
+        frame_id: zed_camera_link
+        odom_frame_id: zed_odom
+        map_frame_id: map
+
+        # ── GPU-accelerated feature extraction ──────────────────────────
+        # Vis/FeatureType 11 = ORB-GPU (CUDA). Falls back gracefully to
+        # ORB-CPU if CUDA is unavailable at runtime.
+        Vis/FeatureType: "11"
+        Vis/MaxFeatures: "2000"
+        Vis/MinInliers: "20"
+        # Re-extract features at full resolution when verifying a loop closure
+        # candidate — much more reliable than using stored downsampled features.
+        RGBD/LoopClosureReextractFeatures: "true"
+        # Lowe's ratio test threshold: lower = stricter match filtering.
+        Vis/CorNNDR: "0.7"
+
+        # ── Loop closure ─────────────────────────────────────────────────
+        Rtabmap/DetectionRate: "1.0"
+        Rtabmap/TimeThr: "0.0"
+        Rtabmap/PublishLastSignatureData: "true"
+        # Loop closure similarity threshold (0–1). Lower = more candidates
+        # proposed, higher = only very confident closures accepted.
+        Rtabmap/LoopThr: "0.11"
+
+        # ── Graph optimisation ───────────────────────────────────────────
+        # Strategy 1 = g2o (better convergence than default TORO for
+        # large indoor graphs with many loop closures).
+        Optimizer/Strategy: "1"
+        Optimizer/Iterations: "100"
+        # Re-optimise the full graph whenever a loop closure is detected.
+        RGBD/OptimizeMaxError: "3.0"
+
+        # ── Incremental memory — building / extending map ─────────────────
+        Mem/IncrementalMemory: "true"
+        Mem/InitWMWithAllNodes: "false"
+        Mem/RehearsalSimilarity: "0.45"
+        Mem/NotLinkedNodesKept: "false"
+
+        # ── Update strategy: only process when robot has moved ───────────
+        RGBD/LinearUpdate: "0.05"
+        RGBD/AngularUpdate: "0.03"
+        RGBD/OptimizeFromGraphEnd: "false"
+        RGBD/NeighborLinkRefining: "true"
+
+        # ── 2D occupancy grid — Z-height filtering for nav2 ─────────────
+        # Slices the 3D point cloud between z_min and z_max before projecting
+        # to OccupancyGrid. Tune z values to match robot platform height.
+        #
+        #   Grid/MinGroundHeight  — below this = ground noise, excluded
+        #   Grid/MaxGroundHeight  — height ceiling for ground classification
+        #   Grid/MaxObstacleHeight — obstacles above this excluded from 2D grid
+        #                           (e.g. ceiling beams, overhead signs)
+        Grid/CellSize: "0.03"
+        Grid/RangeMax: "20.0"
+        Grid/RangeMin: "0.3"
+        Grid/MinGroundHeight: "0.05"
+        Grid/MaxGroundHeight: "0.15"
+        Grid/MaxObstacleHeight: "0.80"
+        Grid/ClusterRadius: "0.1"
+        Grid/MinClusterSize: "20"
+        Grid/FlatObstacleDetected: "true"
+        Grid/3D: "false"
+
+        # ── QoS — must match ZED publisher (BestEffort=1) ───────────────
+        # ZED ROS2 Wrapper v5 publishes all image/camera_info topics as
+        # BestEffort. RTAB-Map defaults to SystemDefault (Reliable), which
+        # is incompatible → no data received. Set all image QoS to 1.
+        qos_image: 1
+        qos_camera_info: 1
+        qos_odom: 1
+
+        # ── Map publishing ───────────────────────────────────────────────
+        map_always_update: false
+        map_empty_ray_tracing: true
+        publish_tf: true

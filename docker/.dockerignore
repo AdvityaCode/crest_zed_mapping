@@ -1,0 +1,11 @@
+.git
+.gitignore
+build/
+install/
+log/
+*.md
+docker/
+scripts/
+__pycache__/
+*.pyc
+.vscode/
